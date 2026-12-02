@@ -1,0 +1,30 @@
+{
+  "orderId": "ORD-10492",
+  "isPaid": true,
+  "itemCount": 2,
+  "totalAmount": 1499.50,
+  "discountCode": null,
+  "customer": {
+    "name": "Ananya Mohanty",
+    "email": "ananya.mohanty@example.com",
+    "address": {
+      "city": "Bhubaneswar",
+      "state": "Odisha",
+      "postalCode": "751001"
+    }
+  },
+  "items": [
+    {
+      "sku": "BOOK-101",
+      "title": "Modern C++ Guide",
+      "quantity": 1,
+      "price": 799.50
+    },
+    {
+      "sku": "KB-204",
+      "title": "Mechanical Keyboard",
+      "quantity": 1,
+      "price": 700.00
+    }
+  ]
+}

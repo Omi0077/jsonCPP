@@ -1,49 +1,38 @@
+#include <fstream>
 #include <iostream>
-#include <sstream>
+#include <variant>
 
 #include "../includes/tokenizer.hpp"
 
 int main() {
 
-  std::string sampleJSON{R"({
-  "orderId": "ORD-10492",
-  "isPaid": true,
-  "itemCount": 2,
-  "totalAmount": 1499.50,
-  "discountCode": null,
-  "customer": {
-    "name": "Ananya Mohanty",
-    "email": "ananya.mohanty@example.com",
-    "address": {
-      "city": "Bhubaneswar",
-      "state": "Odisha",
-      "postalCode": "751001"
-    }
-  },
-  "items": [
-    {
-      "sku": "BOOK-101",
-      "title": "Modern C++ Guide",
-      "quantity": 1,
-      "price": 799.50
-    },
-    {
-      "sku": "KB-204",
-      "title": "Mechanical Keyboard",
-      "quantity": 1,
-      "price": 700.00
-    }
-  ]
-}
-)"};
-
-  std::stringstream s{sampleJSON};
+  std::ifstream fd{"sample.json"};
 
   // std::cout << s.str();
-  
-  Tokenizer t{s};
-  auto token {t.next()}; 
-  std::cout << static_cast<int>(token->tokenKind());
+
+  Tokenizer t{fd};
+
+  try {
+    while (1) {
+      auto tokenPtr{t.peek()};
+      if (tokenPtr->tokenKind() == Token::Kind::EOI) {
+        break;
+      }
+      std::cout << static_cast<int>(tokenPtr->tokenKind()) << ' ';
+      std::visit([](const auto &val){
+        std::cout << val << ' ';
+      }, tokenPtr->payload());
+      std::cout << tokenPtr->tokenPosition().line << ' ' << tokenPtr->tokenPosition().column << '\n';
+
+      t.next();
+    }
+  }
+  catch(std::runtime_error e){
+    std::cerr << e.what();
+  }
+  // auto token {t.next()};
+  // token = t.next();
+  // std::cout << static_cast<int>(token->tokenKind());
 
   return 0;
 }

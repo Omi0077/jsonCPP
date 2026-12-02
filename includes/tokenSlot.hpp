@@ -7,9 +7,9 @@
 
 struct TokenSlot {
   using sTokenPtr = std::shared_ptr<Token>;
-  sTokenPtr m_currentToken{};
+  sTokenPtr m_currentToken{nullptr};
 
-  bool isEmpty() const { return m_currentToken ? true : false; }
+  bool isEmpty() const { return !m_currentToken; }
   void insert(std::shared_ptr<Token> ptr) { m_currentToken = ptr; }
   void clear() { m_currentToken = nullptr; }
   sTokenPtr getToken() {

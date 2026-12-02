@@ -9,6 +9,7 @@
 class Token {
 public:
   enum class Kind {
+    error_default,
     openingBrace,
     closingBrace,
     openingBracket,
@@ -24,7 +25,8 @@ public:
     EOI,
   };
 
-  using Payload = std::variant<std::string, int, double, std::monostate>;
+  using Payload = std::variant<std::string, int, double>;
+  // using Payload = std::variant<std::string, int, double, std::monostate>;
 
   Kind tokenKind() const;
   Payload payload() const;

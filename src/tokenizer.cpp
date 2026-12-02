@@ -18,45 +18,31 @@ Tokenizer::sTokenPtr Tokenizer::next() {
     if (ch == std::char_traits<char>::eof()) {
       tokenKind = Token::Kind::EOI;
       // cant use make_shared as Token has private constructor
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, tokenPosition}};
     } else if (ch == '{') {
       tokenKind = Token::Kind::openingBrace;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     } else if (ch == '}') {
       tokenKind = Token::Kind::closingBrace;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     } else if (ch == '[') {
       tokenKind = Token::Kind::openingBracket;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     } else if (ch == ']') {
       tokenKind = Token::Kind::closingBracket;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     } else if (ch == ':') {
       tokenKind = Token::Kind::colon;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     } else if (ch == ',') {
       tokenKind = Token::Kind::comma;
       payload = static_cast<char>(advance(*this));
-      m_tokenSlot.insert(
-          Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return Tokenizer::sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     }
     /*
      when starting with an alphabet that is without "" it has to be a keyword
@@ -78,14 +64,10 @@ Tokenizer::sTokenPtr Tokenizer::next() {
         return m_tokenSlot.getToken();
       } else if (value == "true") {
         tokenKind = Token::Kind::lTrue;
-        m_tokenSlot.insert(
-            Tokenizer::sTokenPtr{new Token{tokenKind, value, tokenPosition}});
-        return m_tokenSlot.getToken();
+        return Tokenizer::sTokenPtr{new Token{tokenKind, value, tokenPosition}};
       } else if (value == "false") {
         tokenKind = Token::Kind::lFalse;
-        m_tokenSlot.insert(
-            Tokenizer::sTokenPtr{new Token{tokenKind, value, tokenPosition}});
-        return m_tokenSlot.getToken();
+        return Tokenizer::sTokenPtr{new Token{tokenKind, value, tokenPosition}};
       } else {
         throw std::runtime_error{std::format(
             "[Ln {}, Col{}] : unknown keyword other than null, true, false",
@@ -97,9 +79,13 @@ Tokenizer::sTokenPtr Tokenizer::next() {
     */
     else if (ch == '"') {
       std::string value{};
+
+      // advance to consume starting '"'
+      advance(*this);
+
       // read till ending '"'
       while (m_stream.peek() != std::char_traits<char>::eof() &&
-             m_stream.peek() != '"' && std::isalnum(m_stream.peek())) {
+             m_stream.peek() != '"') {
         value += static_cast<char>(advance(*this));
       }
 
@@ -107,8 +93,7 @@ Tokenizer::sTokenPtr Tokenizer::next() {
       advance(*this);
 
       tokenKind = Token::Kind::string;
-      m_tokenSlot.insert(sTokenPtr{new Token{tokenKind, value, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return sTokenPtr{new Token{tokenKind, value, tokenPosition}};
     }
     /*
     when starting with a number it can either be int or float
@@ -132,9 +117,7 @@ Tokenizer::sTokenPtr Tokenizer::next() {
       tokenKind =
           hasDecimal ? Token::Kind::numberFloat : Token::Kind::numberInt;
       payload = hasDecimal ? std::stod(numStr) : std::stoi(numStr);
-      m_tokenSlot.insert(
-          sTokenPtr{new Token{tokenKind, payload, tokenPosition}});
-      return m_tokenSlot.getToken();
+      return sTokenPtr{new Token{tokenKind, payload, tokenPosition}};
     }
 
     else {
@@ -243,9 +226,13 @@ Tokenizer::sTokenPtr Tokenizer::peek() {
     */
     else if (ch == '"') {
       std::string value{};
+
+      // advance to consume starting '"'
+      advance(*this);
+
       // read till ending '"'
       while (m_stream.peek() != std::char_traits<char>::eof() &&
-             m_stream.peek() != '"' && std::isalnum(m_stream.peek())) {
+             m_stream.peek() != '"') {
         value += static_cast<char>(advance(*this));
       }
 
